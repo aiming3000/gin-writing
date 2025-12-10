@@ -1,4 +1,4 @@
-package deepseek
+package client
 
 import (
 	"context"
@@ -55,6 +55,19 @@ func NewClient(apiKey, apiURL, model string) *Client {
 
 // ChatCompletion sends a chat completion request to the DeepSeek API
 func (c *Client) ChatCompletion(ctx context.Context, messages []Message, opts ...func(*ChatCompletionRequest)) (string, error) {
+	// 检查必要参数
+	if c.apiKey == "" {
+		return "", fmt.Errorf("deepseek API key is empty")
+	}
+	
+	if c.apiURL == "" {
+		return "", fmt.Errorf("deepseek API URL is empty")
+	}
+	
+	if c.model == "" {
+		return "", fmt.Errorf("deepseek model is empty")
+	}
+	
 	req := &ChatCompletionRequest{
 		Model:       c.model,
 		Messages:    messages,

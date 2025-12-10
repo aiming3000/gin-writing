@@ -3,6 +3,8 @@ package conf
 import (
 	"fmt"
 	"gin-writing/model"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"gopkg.in/ini.v1"
@@ -32,26 +34,45 @@ var (
 	EsHost  string
 	EsPort  string
 	EsIndex string
-	
+
 	// 日志配置
-	LogPath string
+	LogPath  string
 	LogLevel string
-	
+
 	// 微信配置
 	WechatAppID     string
 	WechatAppSecret string
+
+	//deepseek配置
+	DeepseekApikey string
+	DeepseekAPIURL string
+	DeepseekModel  string
 )
 
 func Init() {
+	// 获取当前工作目录
+	currentDir, err := os.Getwd()
+	if err != nil {
+		fmt.Println("获取当前目录失败:", err)
+		currentDir = "."
+	}
+
+	// 构建配置文件路径
+	configPath := filepath.Join(currentDir, "api", "conf", "config.ini")
+
+	fmt.Println("尝试加载配置文件:", configPath)
+
 	//从本地读取环境变量
-	file, err := ini.Load("./conf/config.ini")
+	file, err := ini.Load(configPath)
 	if err != nil {
 		fmt.Println("配置文件读取错误，请检查文件路径:", err)
+		return
 	}
 	LoadServer(file)
 	LoadMysqlData(file)
 	LoadLog(file)
 	LoadWechat(file)
+	LoadDeepseek(file)
 	// LoadQiniu(file)
 	// LoadEmail(file)
 	// LoadEs(file)
@@ -111,4 +132,11 @@ func LoadLog(file *ini.File) {
 func LoadWechat(file *ini.File) {
 	WechatAppID = file.Section("wechat").Key("AppID").String()
 	WechatAppSecret = file.Section("wechat").Key("AppSecret").String()
+}
+
+// LoadDeepseek 加载DeepSeek配置
+func LoadDeepseek(file *ini.File) {
+	DeepseekApikey = file.Section("deepseek").Key("DeepseekApiKey").String()
+	DeepseekAPIURL = file.Section("deepseek").Key("DeepseekApiUrl").String()
+	DeepseekModel = file.Section("deepseek").Key("DeepseekModel").String()
 }
