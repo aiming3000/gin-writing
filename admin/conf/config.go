@@ -19,6 +19,7 @@ type Configuration struct {
 	Path     PathConfig     `mapstructure:"path"`
 	Es       EsConfig       `mapstructure:"es"`
 	RabbitMQ RabbitMQConfig `mapstructure:"rabbitmq"`
+	Log      LogConfig      `mapstructure:"log"`
 }
 
 type ServiceConfig struct {
@@ -74,6 +75,11 @@ type RabbitMQConfig struct {
 	RabbitMQPassWord string `mapstructure:"RabbitMQPassWord"`
 	RabbitMQHost     string `mapstructure:"RabbitMQHost"`
 	RabbitMQPort     int    `mapstructure:"RabbitMQPort"`
+}
+
+type LogConfig struct {
+	Path  string `mapstructure:"path"`
+	Level string `mapstructure:"level"`
 }
 
 func InitConfig() {

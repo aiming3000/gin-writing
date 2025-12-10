@@ -32,9 +32,14 @@ var (
 	EsHost  string
 	EsPort  string
 	EsIndex string
-
-	AppID     string
-	AppSecret string
+	
+	// 日志配置
+	LogPath string
+	LogLevel string
+	
+	// 微信配置
+	WechatAppID     string
+	WechatAppSecret string
 )
 
 func Init() {
@@ -45,6 +50,7 @@ func Init() {
 	}
 	LoadServer(file)
 	LoadMysqlData(file)
+	LoadLog(file)
 	LoadWechat(file)
 	// LoadQiniu(file)
 	// LoadEmail(file)
@@ -75,11 +81,6 @@ func LoadMysqlData(file *ini.File) {
 	DbName = file.Section("mysql").Key("DbName").String()
 }
 
-func LoadWechat(file *ini.File) {
-	AppID = file.Section("wechat").Key("AppID").String()
-	AppSecret = file.Section("wechat").Key("AppSecret").String()
-}
-
 func LoadQiniu(file *ini.File) {
 	AccessKey = file.Section("qiniu").Key("AccessKey").String()
 	SerectKey = file.Section("qiniu").Key("SerectKey").String()
@@ -98,4 +99,16 @@ func LoadEs(file *ini.File) {
 	EsHost = file.Section("es").Key("EsHost").String()
 	EsPort = file.Section("es").Key("EsPort").String()
 	EsIndex = file.Section("es").Key("EsIndex").String()
+}
+
+// LoadLog 加载日志配置
+func LoadLog(file *ini.File) {
+	LogPath = file.Section("log").Key("LogPath").String()
+	LogLevel = file.Section("log").Key("LogLevel").String()
+}
+
+// LoadWechat 加载微信配置
+func LoadWechat(file *ini.File) {
+	WechatAppID = file.Section("wechat").Key("AppID").String()
+	WechatAppSecret = file.Section("wechat").Key("AppSecret").String()
 }

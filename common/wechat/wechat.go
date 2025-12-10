@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"gin-writing/api/conf"
 	"io"
 	"net/http"
 )
@@ -30,11 +29,31 @@ type WechatUserInfo struct {
 	Language  string `json:"language"`
 }
 
+// WechatConfig 微信配置结构体
+type WechatConfig struct {
+	AppID     string
+	AppSecret string
+}
+
+var wechatConfig *WechatConfig
+
+// InitWechat 初始化微信配置
+func InitWechat(appID, appSecret string) {
+	wechatConfig = &WechatConfig{
+		AppID:     appID,
+		AppSecret: appSecret,
+	}
+}
+
 // GetWechatSession 根据code获取微信会话信息
 func GetWechatSession(code string) (*WechatLoginResponse, error) {
+	if wechatConfig == nil {
+		return nil, fmt.Errorf("wechat config not initialized")
+	}
+	
 	url := fmt.Sprintf("https://api.weixin.qq.com/sns/jscode2session?appid=%s&secret=%s&js_code=%s&grant_type=authorization_code",
-		conf.AppID,
-		conf.AccessKey,
+		wechatConfig.AppID,
+		wechatConfig.AppSecret,
 		code)
 	resp, err := http.Get(url)
 	if err != nil {
@@ -62,36 +81,37 @@ func GetWechatSession(code string) (*WechatLoginResponse, error) {
 
 // GetWechatAccessToken 获取微信全局访问令牌
 func GetWechatAccessToken() (string, error) {
-	{
-		url := fmt.Sprintf("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=%s&secret=%s",
-			conf.AppID,
-
-			conf.AccessKey)
-		resp, err := http.Get(url)
-		if err != nil {
-			return "", err
-		}
-		defer resp.Body.Close()
-
-		body, err := io.ReadAll(resp.Body)
-		if err != nil {
-			return "", err
-		}
-		var tokenResp struct {
-			AccessToken string `json:"access_token"`
-			ExpiresIn   int    `json:"expires_in"`
-			ErrCode     int    `json:"errcode"`
-			ErrMsg      string `json:"errmsg"`
-		}
-		err = json.Unmarshal(body, &tokenResp)
-		if err != nil {
-			return "", err
-		}
-		if tokenResp.ErrCode != 0 {
-			return "", fmt.Errorf("wechat get access token error: %s", tokenResp.ErrMsg)
-		}
-		return tokenResp.AccessToken, nil
+	if wechatConfig == nil {
+		return "", fmt.Errorf("wechat config not initialized")
 	}
+	
+	url := fmt.Sprintf("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=%s&secret=%s",
+		wechatConfig.AppID,
+		wechatConfig.AppSecret)
+	resp, err := http.Get(url)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	var tokenResp struct {
+		AccessToken string `json:"access_token"`
+		ExpiresIn   int    `json:"expires_in"`
+		ErrCode     int    `json:"errcode"`
+		ErrMsg      string `json:"errmsg"`
+	}
+	err = json.Unmarshal(body, &tokenResp)
+	if err != nil {
+		return "", err
+	}
+	if tokenResp.ErrCode != 0 {
+		return "", fmt.Errorf("wechat get access token error: %s", tokenResp.ErrMsg)
+	}
+	return tokenResp.AccessToken, nil
 }
 
 // GetWechatUserInfo 获取微信用户信息
@@ -144,15 +164,3 @@ func GenerateToken(openID string) string {
 	// 这里只是一个示例，实际项目中应该使用JWT或其他安全的token生成方式
 	return fmt.Sprintf("token_%s_%d", openID, len(openID))
 }
-
-// ConvertToUserInfo 将微信用户信息转换为我们的用户信息格式
-// func ConvertToUserInfo(wechatUser *WechatUserInfo) *model.UserInfoResponse {
-// 	return &model.UserInfoResponse{
-// 		Nickname:  wechatUser.NickName,
-// 		AvatarURL: wechatUser.AvatarURL,
-// 		Gender:    wechatUser.Gender,
-// 		Country:   wechatUser.Country,
-// 		Province:  wechatUser.Province,
-// 		City:      wechatUser.City,
-// 	}
-// }

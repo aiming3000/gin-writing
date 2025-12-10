@@ -45,3 +45,7 @@ rabbitmq:
   RabbitMQPassWord: guest
   RabbitMQHost: localhost
   RabbitMQPort: 5672
+
+log:
+  path: ./logs/admin.log
+  level: info

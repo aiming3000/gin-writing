@@ -27,6 +27,5 @@ func NewRouter() *gin.Engine {
 		api.POST("composition/outline", handle.CompositionOutline)
 
 	}
-
 	return r
 }
